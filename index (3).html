@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+</head>
+<body>
+<title>CeK Physics Tier Challenge</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one screen. Board + side panel in landscape, stacked in portrait. Single light look in CeK brand colours. */
+:root{--bg:#fff;--soft:#F5F5F5;--line:#e2e2e2;--ink:#080808;--text:#292929;--mute:#666;--red:#E50914;
+--d:'Barlow Condensed','Arial Narrow',sans-serif;--b:'Barlow',system-ui,sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 var(--b)}
+[hidden]{display:none!important}
+.app{min-height:100%;height:100%;display:flex;flex-direction:column;gap:10px;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:3px solid var(--ink);padding-bottom:8px}
+.brand{font:800 26px/1 var(--d);color:var(--ink);text-transform:uppercase}
+.brand b{color:var(--red)}
+.days{font:700 16px/1 var(--d);background:var(--ink);color:#fff;padding:7px 10px;border-radius:4px;white-space:nowrap}
+button{font:700 18px/1 var(--d);cursor:pointer;border-radius:6px;border:2px solid var(--ink);background:#fff;color:var(--ink);padding:11px 16px;text-transform:uppercase;letter-spacing:.02em;touch-action:manipulation}
+button.primary{background:var(--red);border-color:var(--red);color:#fff}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button.link{border:0;background:none;text-decoration:underline;color:var(--mute);font:500 15px var(--b);text-transform:none;padding:8px 0}
+h1{font:800 clamp(44px,9vw,84px)/.92 var(--d);color:var(--ink);margin:0;text-transform:uppercase;text-wrap:balance}
+h1 em{font-style:normal;color:var(--red)}
+.intro{margin:auto;max-width:640px;width:100%;display:flex;flex-direction:column;gap:18px;align-items:flex-start}
+.intro p{margin:0;font-size:19px}
+.rubric{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+.rubric div{background:var(--soft);padding:10px 12px;border-radius:6px}
+.rubric strong{display:block;font:700 19px/1.1 var(--d);color:var(--ink);text-transform:uppercase}
+.rubric span{font-size:14px;color:var(--mute)}
+.note{font-size:14px!important;color:var(--mute)}
+.play{flex:1;min-height:0;display:grid;gap:10px;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+.board{display:grid;grid-template-rows:repeat(5,minmax(62px,1fr));gap:5px;min-height:0}
+.tier{display:flex;background:var(--soft);border-radius:6px;overflow:hidden;cursor:pointer;min-height:0}
+.label{flex:0 0 84px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:0;border-radius:0;color:#fff;padding:2px;gap:2px}
+.label b{font:800 34px/1 var(--d)}
+.label span{font:600 12px/1.05 var(--b);text-transform:none;text-align:center}
+[data-t=S] .label{background:var(--red)}[data-t=A] .label{background:var(--ink)}[data-t=B] .label{background:#383838}[data-t=C] .label{background:#5c5c5c}[data-t=D] .label{background:#c9c9c9;color:var(--ink)}
+.drop{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:5px;padding:5px;align-content:center;overflow:auto}
+.armed .tier,.over{box-shadow:inset 0 0 0 2px var(--red)}
+.over{background:#fde3e4}
+.card{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;text-transform:none;background:#fff;border:2px solid var(--ink);padding:6px 10px;touch-action:none;user-select:none;-webkit-user-select:none;position:relative}
+.card small{font:600 11px/1 var(--b);color:var(--mute)}
+.card span{font:700 18px/1.05 var(--d)}
+.card[aria-pressed=true]{background:var(--ink);color:#fff}
+.card[aria-pressed=true] small{color:#ddd}
+.card.now{border-color:var(--red);box-shadow:0 0 0 4px #E5091455}
+.card.hit{border-color:#13743a}
+.card.hit small{color:#13743a}
+.card.miss small{color:var(--red)}
+.card.ghost{position:fixed;z-index:20;pointer-events:none;transform:rotate(-3deg);box-shadow:0 8px 20px #0004}
+.panel{border:2px solid var(--ink);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:0;overflow:auto}
+.panel h2{margin:0;font:800 24px/1 var(--d);color:var(--ink);text-transform:uppercase}
+.tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:6px;align-content:start;min-height:52px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.row .primary{flex:1}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vs div{border-radius:6px;background:var(--soft);padding:6px;text-align:center;font-size:13px}
+.vs b{display:block;font:800 44px/1 var(--d);color:var(--ink)}
+.vs div+div{background:var(--red);color:#fff}.vs div+div b{color:#fff}
+dl{margin:0;display:grid;gap:6px}
+dt{font:700 14px/1 var(--d);color:var(--red);text-transform:uppercase}
+dd{margin:0;font-size:16px}
+.score{font:800 72px/.9 var(--d);color:var(--red)}
+.score i{font-style:normal;font-size:30px;color:var(--ink)}
+ol{margin:0;padding-left:22px}
+.cta{background:var(--ink);color:#fff;border-radius:6px;padding:10px 12px}
+.cta strong{display:block;font:800 24px/1.05 var(--d);text-transform:uppercase}
+.cta strong em{font-style:normal;color:#ff4a52}
+@media (orientation:landscape) and (min-width:700px){.play{grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);grid-template-rows:minmax(0,1fr)}}
+@media (orientation:portrait){.panel{max-height:46vh}}
+@media (max-width:520px){.label{flex-basis:62px}.card{padding:4px 7px}.card span{font-size:15px}.tray{grid-template-columns:repeat(2,minmax(0,1fr))}.rubric{grid-template-columns:1fr}.brand{font-size:21px}}
+@media (orientation:landscape) and (max-height:500px){.app{height:auto}}
+@media (max-width:520px){.board{grid-template-rows:repeat(5,minmax(48px,auto))}.card{padding:3px 6px;gap:0}.card:not(.hit,.miss) small{display:none}.card small{font-size:10px}.panel h2{font-size:20px}.panel .note{font-size:13px}.tray .card{min-height:34px;justify-content:center}.panel .row button{padding:9px 12px;font-size:16px}
+.app.long{height:auto}.long .play{flex:none;grid-template-rows:auto auto}.long .board{grid-template-rows:none;grid-auto-rows:minmax(50px,auto)}.long .drop{overflow:visible}.long .panel{max-height:none;overflow:visible}.long .panel .row{position:sticky;bottom:env(safe-area-inset-bottom,0px);background:var(--bg);padding-block:6px}}
+
+.tools{display:flex;gap:8px;align-items:center}
+#mute{padding:6px 10px;font-size:14px}
+.nojs{background:#fde3e4;border:2px solid var(--red);border-radius:6px;padding:10px 12px;font-size:16px!important;color:var(--ink)}
+button{box-shadow:0 3px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+button:active:not(:disabled){transform:translateY(3px);box-shadow:0 0 0 var(--ink)}
+button.primary{box-shadow:0 3px 0 #8d050c}
+button:disabled{box-shadow:none}
+button.link,.label{box-shadow:none}
+.label:active{transform:none!important}
+.card{flex-direction:row;align-items:center;gap:8px;border-radius:8px}
+.card svg{width:28px;height:28px;flex:none;fill:none;stroke:var(--red);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.card .txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.card .txt span{font:700 18px/1.05 var(--d)}
+.card.hit{box-shadow:0 3px 0 #13743a}
+.card[aria-pressed=true]{animation:wob .7s ease-in-out infinite alternate}
+.card[aria-pressed=true] svg{stroke:#fff}
+.card.now{box-shadow:0 0 0 4px #E5091455}
+.card.fly{position:fixed;margin:0;z-index:25;pointer-events:none;transform-origin:center}
+.armed .tier .label{animation:nudge .6s ease-in-out infinite alternate}
+.tier.flash{animation:flash .6s ease-out}
+.bar{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;flex:none}
+.bar i{height:8px;border-radius:4px;background:var(--line);transition:background .3s}
+.bar i.on{background:var(--red)}.bar i.good{background:#13743a}
+.ready{animation:pulse .8s ease-in-out infinite alternate}
+.vs b.land{animation:slam .45s cubic-bezier(.2,1.6,.4,1)}
+.stamp{align-self:center;font:800 28px/1 var(--d);text-transform:uppercase;border:3px solid currentColor;border-radius:6px;padding:5px 14px;color:#13743a;animation:slam .45s cubic-bezier(.2,1.6,.4,1) both;text-align:center}
+.stamp.no{color:var(--red)}
+.wait dl{visibility:hidden}
+.shake{animation:shake .4s}
+.stars{font-size:46px;line-height:1;color:var(--line);display:flex;gap:6px}
+.stars b{color:#f2a900;animation:slam .5s cubic-bezier(.2,1.6,.4,1) both}
+.stars b:nth-child(2){animation-delay:.25s}.stars b:nth-child(3){animation-delay:.5s}
+.pts{float:right;color:var(--red)}
+.intro>*{animation:rise .5s cubic-bezier(.2,.8,.2,1) backwards}
+.intro>:nth-child(3){animation-delay:.08s}.intro>:nth-child(4){animation-delay:.16s}.intro>:nth-child(n+5){animation-delay:.24s}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
+@keyframes rise{from{transform:translateY(24px);opacity:0}}
+@keyframes wob{from{transform:rotate(-1.5deg) scale(1.03)}to{transform:rotate(1.5deg) scale(1.06)}}
+@keyframes nudge{to{filter:brightness(1.25)}}
+@keyframes flash{0%{background:#ffb3b7;transform:scale(1.015)}100%{background:var(--soft);transform:none}}
+@keyframes pulse{to{transform:scale(1.04)}}
+@keyframes slam{from{transform:scale(2.2);opacity:0}}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+@media (max-width:520px){.card svg{width:18px;height:18px}.card{gap:5px}.card .txt span{font-size:14px}.days{font-size:12px;padding:6px}.brand{font-size:18px}.tools{gap:6px}.tray .card{justify-content:flex-start}#mute{font-size:12px;padding:5px 7px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="app">
+  <header><div class="brand"><b>CeK</b> Tier Challenge</div><div class="tools"><div class="days" id="days" hidden></div><button id="mute" hidden></button></div></header>
+
+  <section class="intro" id="intro">
+    <h1>Rank Physics <em>Part 1</em></h1>
+    <p class="nojs" id="nojs">Buttons not working? This preview blocks JavaScript. Open the game link in Safari or Chrome.</p>
+    <p><strong>Kaunsa chapter pehle?</strong> 8 chapters, 5 tiers. Pehle tum rank karo, phir Sir ki list se compare karo.</p>
+    <div class="rubric">
+      <div><strong>Time</strong><span>Chapter khatam karne mein kitna time?</span></div>
+      <div><strong>Practice</strong><span>Marks ke liye kitni practice chahiye?</span></div>
+      <div><strong>Mistake risk</strong><span>Galti hone ka chance kitna?</span></div>
+    </div>
+    <p><strong>S</strong> = start today. <strong>D</strong> = longest work. Koi chapter skip nahi hota.</p>
+    <button class="primary" id="start">Start ranking</button>
+    <p class="note">CBSE 2026–27 theory marks: Ch 1–3 together 16. Ch 4–7 together 17. Ch 8 shares 18 with Optics.</p>
+    <button class="link" id="setup">Teacher: set Sir's list</button>
+  </section>
+
+  <main class="play" id="play" hidden>
+    <div class="board" id="board"></div>
+    <aside class="panel" aria-live="polite">
+      <div id="rank" style="display:contents">
+        <h2 id="rankTitle"></h2>
+        <div class="bar" id="bar"></div>
+        <div id="hint" class="note"></div>
+        <div class="tray drop" id="tray" data-zone="tray" style="flex:0 0 auto;overflow:visible;padding:0"></div>
+        <div class="row"><button class="primary" id="lock"></button><button id="reset">Reset</button><button id="draft" hidden>Draft list</button><button id="home">Back</button></div>
+      </div>
+      <div id="info" style="display:contents" hidden></div>
+    </aside>
+  </main>
+</div>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+<script>
+(()=>{
+const TIERS=['S','A','B','C','D'];
+const MEANING={S:'Start today',A:'Next in line',B:'Practise more',C:'Concept time',D:'Longest work'};
+/* id, short name, draft tier, why, trap, first task */
+const CH=[
+[1,'Charges & Fields','C','Pehla chapter hai, par sabse aasan nahi. Vectors aur Gauss law ko time do.','Electric fields ko vectors ki jagah seedha numbers ki tarah jodna.','Gauss law: line charge, plane sheet, spherical shell.'],
+[2,'Potential & Capacitance','B','Chapter 1 ke baad aata hai. Capacitor numericals practice se pakke hote hain.','Dielectric daalte waqt battery connected hai ya hata di, yeh na dekhna.','Parallel plate capacitor: dielectric ke saath aur bina.'],
+[3,'Current Electricity','A','Circuits ka base Class 10 se bana hua hai. Ab numericals par kaam karo.','Kirchhoff loop mein plus-minus sign ki galti.','Drift velocity se Ohm’s law, phir Wheatstone bridge.'],
+[4,'Moving Charges','D','Topic list lambi hai: Biot-Savart, Ampere, force, torque, galvanometer. Jaldi shuru karo.','Force aur field ki direction ulti lena.','Moving coil galvanometer aur ammeter, voltmeter conversion.'],
+[5,'Magnetism & Matter','A','Chhota chapter, kaafi hissa theory (qualitative) hai.','Dia, para aur ferromagnetic ke properties mix karna.','Teeno materials ki ek comparison table banao.'],
+[6,'EM Induction','C','Topics kam hain, par concept samajhna zaroori hai.','Flux aur flux ke change ko ek samajhna.','Faraday aur Lenz law, phir 5 direction wale questions.'],
+[7,'Alternating Current','B','Formula wale numericals hain. Phasor diagram practice maangta hai.','Jahan rms value chahiye wahan peak value lagana.','LCR series circuit, phasor aur resonance.'],
+[8,'EM Waves','S','Part 1 ka sabse chhota chapter. Quick win, par 18 marks akele iske nahi, Optics ke saath hain.','Spectrum ka order aur uses ulta-pulta karna.','Displacement current, phir spectrum table with one use each.']
+].map(a=>({id:a[0],name:a[1],tier:a[2],why:a[3],trap:a[4],task:a[5]}));
+
+const KEY='cek-tier-sir-v1';
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ICON={
+1:'<circle cx="16" cy="16" r="6"/><path d="M13 16h6M16 13v6M16 2v4M16 26v4M2 16h4M26 16h4M6 6l3 3M23 23l3 3M26 6l-3 3M9 23l-3 3"/>',
+2:'<path d="M3 16h9M20 16h9M12 6v20M20 6v20"/>',
+3:'<path d="M2 16h6l3-8 5 16 5-16 3 8h6"/>',
+4:'<circle cx="16" cy="16" r="12"/><circle cx="16" cy="16" r="2"/><path d="M24 4l3 4-5 1"/>',
+5:'<rect x="3" y="11" width="26" height="10" rx="2"/><path d="M16 11v10M8 16h4M20 16h4M22 14v4"/>',
+6:'<path d="M3 22c0-14 8-14 8 0M11 22c0-14 8-14 8 0M19 22c0-14 8-14 8 0M5 27h22"/>',
+7:'<path d="M2 16C6 2 12 2 16 16s10 14 14 0"/>',
+8:'<path d="M2 16q6-16 12 0t12 0M2 16q6 8 12 0t12 0M26 12l4 4-4 4"/>'};
+
+/* sound, made in the browser */
+let ac=null,quiet=false;try{quiet=localStorage.getItem('cek-quiet')==='1'}catch(e){}
+function tone(f,d,type='triangle',at=0,v=.12){
+  if(quiet)return;
+  try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();
+    const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.value=f;
+    g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}
+}
+const SFX={
+  pick:()=>tone(620,.07),
+  place:()=>{tone(300,.1,'sine',0,.2);tone(450,.12,'sine',.06,.15)},
+  tick:i=>tone(500+i*35,.04,'square',0,.04),
+  match:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.18,'triangle',i*.08,.16)),
+  miss:()=>{tone(230,.18,'sine',0,.2);tone(170,.3,'sine',.14,.2)},
+  win:()=>[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,.24,'triangle',i*.11,.15))
+};
+
+/* confetti */
+let bits=[],raf=0;
+function burst(x,y,n=60){
+  if(calm())return;
+  const cv=$('fx');if(!raf){cv.width=innerWidth;cv.height=innerHeight}
+  for(let i=0;i<n;i++){const a=Math.random()*6.283,v=3+Math.random()*8;bits.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-5,s:5+Math.random()*7,r:Math.random()*6,c:['#E50914','#080808','#f2a900','#13743a','#9a9a9a'][i%5],life:70+Math.random()*40})}
+  if(!raf)raf=requestAnimationFrame(draw);
+}
+function draw(){
+  const cv=$('fx'),g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);
+  bits=bits.filter(b=>--b.life>0&&b.y<cv.height+20);
+  bits.forEach(b=>{b.vy+=.28;b.vx*=.98;b.x+=b.vx;b.y+=b.vy;b.r+=.2;g.save();g.translate(b.x,b.y);g.rotate(b.r);g.fillStyle=b.c;g.fillRect(-b.s/2,-b.s/4,b.s,b.s/2);g.restore()});
+  raf=bits.length?requestAnimationFrame(draw):0;
+}
+const mid=el=>{const r=el.getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]};
+function replay(el,cls){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
+const $=id=>document.getElementById(id);
+const draft=()=>Object.fromEntries(CH.map(c=>[c.id,c.tier]));
+function loadSir(){try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&CH.every(c=>TIERS.includes(v[c.id])))return v}catch(e){}return draft()}
+let S={screen:'intro',mode:'student',place:{},sir:loadSir(),sel:null,step:0};
+let spinning=false,spinTimer=0;
+
+const order=()=>[...CH].sort((a,b)=>TIERS.indexOf(S.sir[b.id])-TIERS.indexOf(S.sir[a.id])||a.id-b.id);
+const gap=c=>Math.abs(TIERS.indexOf(S.place[c.id])-TIERS.indexOf(S.sir[c.id]));
+
+TIERS.forEach(t=>{
+  const row=document.createElement('div');row.className='tier';row.dataset.t=t;row.dataset.zone=t;
+  row.innerHTML=`<button class="label" aria-label="Move selected chapter to tier ${t}"><b>${t}</b><span>${MEANING[t]}</span></button><div class="drop"></div>`;
+  row.addEventListener('click',e=>{if(!e.target.closest('.card')&&S.sel)move(S.sel,t)});
+  $('board').appendChild(row);
+});
+$('tray').addEventListener('click',e=>{if(!e.target.closest('.card')&&S.sel)move(S.sel,null)});
+
+const cards={};
+CH.forEach(c=>{
+  const el=document.createElement('button');el.className='card';el.type='button';cards[c.id]=el;
+  let start=null,ghost=null,dragged=false,over=null;
+  const zoneAt=e=>document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-zone]');
+  const end=()=>{ghost?.remove();ghost=null;start=null;over?.classList.remove('over');over=null};
+  el.addEventListener('pointerdown',e=>{if(S.screen!=='rank')return;start={x:e.clientX,y:e.clientY};dragged=false;el.setPointerCapture(e.pointerId)});
+  el.addEventListener('pointermove',e=>{
+    if(!start)return;
+    if(!ghost){if(Math.hypot(e.clientX-start.x,e.clientY-start.y)<8)return;dragged=true;SFX.pick();ghost=el.cloneNode(true);ghost.classList.add('ghost');ghost.style.width=el.offsetWidth+'px';document.body.appendChild(ghost)}
+    ghost.style.left=e.clientX-el.offsetWidth/2+'px';ghost.style.top=e.clientY-el.offsetHeight/2+'px';
+    const z=zoneAt(e);if(z!==over){over?.classList.remove('over');over=z;over?.classList.add('over')}
+  });
+  el.addEventListener('pointerup',e=>{if(ghost){const z=zoneAt(e);end();if(z)move(c.id,z.dataset.zone==='tray'?null:z.dataset.zone,false)}else end()});
+  el.addEventListener('pointercancel',end);
+  el.addEventListener('click',e=>{
+    e.stopPropagation();
+    if(S.screen!=='rank'||(dragged&&e.detail)){dragged=false;return}
+    S.sel=S.sel===c.id?null:c.id;SFX.pick();render();
+  });
+});
+document.addEventListener('keydown',e=>{const t=e.key.toUpperCase();if(S.screen==='rank'&&S.sel&&TIERS.includes(t)&&!e.ctrlKey&&!e.metaKey)move(S.sel,t)});
+
+function move(id,t,fly=true){
+  const go=()=>{if(t)S.place[id]=t;else delete S.place[id];S.sel=null;render()};
+  fly?flip(go,id):go();
+  SFX.place();
+  if(t){replay($('board').querySelector(`[data-t="${t}"]`),'flash');if(!fly&&!calm())cards[id].animate([{transform:'scale(1.3)'},{transform:'scale(1)'}],{duration:300,easing:'cubic-bezier(.2,1.6,.4,1)'})}
+  if(Object.keys(S.place).length===8)[784,1047].forEach((f,i)=>tone(f,.15,'triangle',.15+i*.1));
+}
+
+/* moved cards fly across the screen as a copy, so scrolling boxes cannot clip them */
+function flip(fn,id){
+  const before={};CH.forEach(c=>before[c.id]=cards[c.id].getBoundingClientRect());
+  fn();
+  if(calm())return;
+  CH.filter(c=>c.id===id).forEach(c=>{const el=cards[c.id],a=before[c.id],b=el.getBoundingClientRect();
+    if(!a.width||!b.width||(Math.abs(a.x-b.x)<4&&Math.abs(a.y-b.y)<4))return;
+    const g=el.cloneNode(true);g.classList.add('fly');g.removeAttribute('data-id');g.setAttribute('aria-pressed','false');
+    Object.assign(g.style,{left:b.x+'px',top:b.y+'px',width:b.width+'px',height:b.height+'px'});
+    document.body.appendChild(g);el.style.visibility='hidden';
+    const an=g.animate([{transform:`translate(${a.x-b.x}px,${a.y-b.y}px)`},{transform:`translate(${(a.x-b.x)/2}px,${(a.y-b.y)/2-40}px) scale(1.35) rotate(-5deg)`,offset:.5},{transform:'none'}],{duration:520,easing:'ease-in-out'});
+    const done=()=>{g.remove();el.style.visibility=''};an.onfinish=done;an.oncancel=done;
+  });
+}
+
+function render(){
+  $('intro').hidden=S.screen!=='intro';
+  $('play').hidden=S.screen==='intro';
+  document.querySelector('.app').classList.toggle('long',S.screen==='reveal'||S.screen==='result');
+  if(S.screen==='intro')return;
+  const ranking=S.screen==='rank',teacher=S.mode==='teacher';
+  $('rank').style.display=ranking?'contents':'none';
+  $('info').hidden=ranking;$('info').style.display=ranking?'none':'contents';
+  const seq=ranking?[]:order();
+  const shown=S.screen==='result'?8:S.step;
+  CH.forEach(c=>{
+    const el=cards[c.id],i=seq.indexOf(c),done=!ranking&&i<shown&&!(spinning&&i===S.step-1),mine=S.place[c.id];
+    const t=done?S.sir[c.id]:mine;
+    el.className='card'+(done?(gap(c)?' miss':' hit'):'')+(S.screen==='reveal'&&i===S.step-1?' now':'');
+    el.setAttribute('aria-pressed',S.sel===c.id);
+    el.innerHTML=`<svg viewBox="0 0 32 32" aria-hidden="true">${ICON[c.id]}</svg><div class="txt"><small>Ch ${c.id}${done&&!teacher?(gap(c)?' · You: '+mine:' · ✓ Match'):''}</small><span>${c.name}</span></div>`;
+    const dest=t?$('board').querySelector(`[data-t="${t}"] .drop`):$('tray');
+    // keep chapter order inside each row
+    const next=[...dest.children].find(n=>+n.dataset.id>c.id);
+    el.dataset.id=c.id;
+    if(el.parentNode!==dest)dest.insertBefore(el,next||null);
+  });
+  $('board').classList.toggle('armed',ranking&&!!S.sel);
+  const n=Object.keys(S.place).length;
+  if(ranking){
+    $('rankTitle').textContent=teacher?'Set Sir’s list':'Your list';
+    $('hint').textContent=S.sel?'Ab tier par tap karo.':n<8?`Chapter tap karo, phir tier. Drag bhi kar sakte ho. ${n}/8 done.`:teacher?'Sab set. Save karo.':'Sab set. Badalna hai to abhi badlo.';
+    $('tray').hidden=n===8;
+    $('bar').innerHTML=CH.map((c,i)=>`<i class="${i<n?'on':''}"></i>`).join('');
+    $('lock').classList.toggle('ready',n===8);
+    $('lock').textContent=teacher?'Save Sir’s list':'Lock & compare';
+    $('lock').disabled=n<8;$('draft').hidden=!teacher;
+  }else if(S.screen==='reveal'){
+    if(!S.step){
+      $('info').innerHTML=`<h2>List locked</h2><p>Sir ki list ek-ek chapter karke khulegi. <strong>D se S tak.</strong></p><p>Guess karo: S tier mein kaun jayega?</p><div class="row"><button class="primary ready" id="next">Show first chapter</button></div>`;
+    }else{
+      const c=seq[S.step-1],opened=seq.slice(0,spinning?S.step-1:S.step);
+      const pts=opened.reduce((t,x)=>t+Math.max(0,2-gap(x)),0);
+      let streak=0;for(let i=opened.length-1;i>=0&&!gap(opened[i]);i--)streak++;
+      const g=gap(c),stamp=spinning?'':`<div class="stamp${g?' no':''}">${!g?(streak>1?streak+' in a row! +2':'Match! +2'):g===1?'So close! +1':'Gotcha!'}</div>`;
+      $('info').className=spinning?'wait':'';
+      $('info').innerHTML=`<h2><span class="pts">${pts} pts</span>${S.step}/8<br>Ch ${c.id} ${c.name}</h2>
+      <div class="bar">${seq.map((x,i)=>`<i class="${i<opened.length?(gap(x)?'on':'good'):''}"></i>`).join('')}</div>
+      <div class="vs"><div>Your tier<b>${S.place[c.id]}</b></div><div>Sir’s tier<b id="spin" class="${spinning?'':'land'}">${spinning?'?':S.sir[c.id]}</b></div></div>
+      ${stamp}
+      <dl><div><dt>Why</dt><dd>${c.why}</dd></div><div><dt>Common trap</dt><dd>${c.trap}</dd></div><div><dt>Do this first</dt><dd>${c.task}</dd></div></dl>
+      <div class="row"><button class="primary" id="next" ${spinning?'disabled':''}>${S.step<8?'Next chapter':'See my score'}</button></div>`;
+    }
+    $('next').onclick=next;
+  }else{
+    const score=total(),exact=CH.filter(c=>!gap(c)).length,stars=score>=14?3:score>=10?2:score>=6?1:0;
+    const msg=score>=12?'Sir jaisi soch. Ab plan follow karo.':score>=7?'Kaafi close. Order thoda tight karo.':'Alag soch! Comment mein batao kyun.';
+    $('info').className='';
+    $('info').innerHTML=`<div class="stars" aria-label="${stars} of 3 stars">${[0,1,2].map(i=>i<stars?'<b>★</b>':'<span>★</span>').join('')}</div><div class="score"><span id="num">${score}</span><i> / 16</i></div><div><strong>${exact}/8 exact match.</strong> ${msg}</div>
+    <h2>Study order</h2><ol>${[...CH].sort((a,b)=>TIERS.indexOf(S.sir[a.id])-TIERS.indexOf(S.sir[b.id])||a.id-b.id).map(c=>`<li><strong>${S.sir[c.id]}</strong> · Ch ${c.id} ${c.name}</li>`).join('')}</ol>
+    <div class="cta"><strong>Comment <em>PHYSICS</em> + your score</strong>Free Physics Readiness test: link in description.</div>
+    <div class="row"><button class="primary" id="again">Play again</button></div>`;
+    $('again').onclick=()=>{S={...S,screen:'intro',place:{},sel:null,step:0};SFX.pick();render()};
+  }
+}
+
+const total=()=>CH.reduce((s,c)=>s+Math.max(0,2-gap(c)),0);
+
+/* reveal: tier letters spin, then the card flies to Sir's tier */
+function next(){
+  if(spinning)return;
+  if(S.step>=8)return finish();
+  S.step++;spinning=true;render();
+  let i=0;const len=calm()?1:12;
+  const run=()=>{
+    if(i<len){const el=$('spin');if(el)el.textContent=TIERS[i%5];SFX.tick(i);i++;spinTimer=setTimeout(run,60+i*9);return}
+    const c=order()[S.step-1];
+    spinning=false;flip(render,c.id);
+    spinTimer=setTimeout(()=>{
+      replay($('board').querySelector(`[data-t="${S.sir[c.id]}"]`),'flash');
+      if(!gap(c)){SFX.match();burst(...mid(cards[c.id]),70)}else{SFX.miss();replay($('board'),'shake')}
+    },calm()?0:520);
+  };
+  run();
+}
+function finish(){
+  S.screen='result';render();SFX.win();
+  const end=total(),el=$('num');
+  if(!calm()){let v=0;el.textContent=0;const up=()=>{if(v<end){el.textContent=++v;SFX.tick(v);setTimeout(up,80)}};up()}
+  [.25,.5,.75].forEach((x,i)=>setTimeout(()=>burst(innerWidth*x,innerHeight*.35,80),i*300));
+}
+
+function open(mode){clearTimeout(spinTimer);spinning=false;SFX.place();S.mode=mode;S.screen='rank';S.sel=null;S.step=0;S.place=mode==='teacher'?{...S.sir}:{};render()}
+$('start').onclick=()=>open('student');
+$('setup').onclick=()=>open('teacher');
+$('reset').onclick=()=>{S.place={};S.sel=null;render()};
+$('draft').onclick=()=>{S.place=draft();S.sel=null;render()};
+$('home').onclick=()=>{S.screen='intro';S.place={};S.sel=null;render()};
+$('lock').onclick=()=>{
+  if(S.mode==='teacher'){S.sir={...S.place};try{localStorage.setItem(KEY,JSON.stringify(S.sir))}catch(e){}S.screen='intro';S.place={}}
+  else{S.screen='reveal';S.sel=null;S.step=0}
+  render();
+};
+
+$('nojs').remove();
+const label=()=>{$('mute').textContent=quiet?'Sound off':'Sound on';$('mute').setAttribute('aria-pressed',!quiet)};
+$('mute').hidden=false;label();
+$('mute').onclick=()=>{quiet=!quiet;try{localStorage.setItem('cek-quiet',quiet?'1':'0')}catch(e){}label();SFX.pick()};
+const now=new Date(),left=Math.round((new Date(2027,1,16)-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);
+$('days').textContent=left>0?`${left} days to Physics board`:'';
+$('days').hidden=left<=0;
+
+window.claude?.hot?.snapshot?.(()=>S);
+const boot=d=>{if(d&&d.screen)S=d;render()};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+})();
+</script>
+</body>
+</html>
