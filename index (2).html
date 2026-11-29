@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+</head>
+<body>
+<title>CeK Physics Tier Challenge</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one screen. Board + side panel in landscape, stacked in portrait. Single light look in CeK brand colours. */
+:root{--bg:#fff;--soft:#F5F5F5;--line:#e2e2e2;--ink:#080808;--text:#292929;--mute:#666;--red:#E50914;
+--d:'Barlow Condensed','Arial Narrow',sans-serif;--b:'Barlow',system-ui,sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 var(--b)}
+[hidden]{display:none!important}
+.app{min-height:100%;height:100%;display:flex;flex-direction:column;gap:10px;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:3px solid var(--ink);padding-bottom:8px}
+.brand{font:800 26px/1 var(--d);color:var(--ink);text-transform:uppercase}
+.brand b{color:var(--red)}
+.days{font:700 16px/1 var(--d);background:var(--ink);color:#fff;padding:7px 10px;border-radius:4px;white-space:nowrap}
+button{font:700 18px/1 var(--d);cursor:pointer;border-radius:6px;border:2px solid var(--ink);background:#fff;color:var(--ink);padding:11px 16px;text-transform:uppercase;letter-spacing:.02em;touch-action:manipulation}
+button.primary{background:var(--red);border-color:var(--red);color:#fff}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button.link{border:0;background:none;text-decoration:underline;color:var(--mute);font:500 15px var(--b);text-transform:none;padding:8px 0}
+h1{font:800 clamp(44px,9vw,84px)/.92 var(--d);color:var(--ink);margin:0;text-transform:uppercase;text-wrap:balance}
+h1 em{font-style:normal;color:var(--red)}
+.intro{margin:auto;max-width:640px;width:100%;display:flex;flex-direction:column;gap:18px;align-items:flex-start}
+.intro p{margin:0;font-size:19px}
+.rubric{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+.rubric div{background:var(--soft);padding:10px 12px;border-radius:6px}
+.rubric strong{display:block;font:700 19px/1.1 var(--d);color:var(--ink);text-transform:uppercase}
+.rubric span{font-size:14px;color:var(--mute)}
+.note{font-size:14px!important;color:var(--mute)}
+.play{flex:1;min-height:0;display:grid;gap:10px;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+.board{display:grid;grid-template-rows:repeat(5,minmax(62px,1fr));gap:5px;min-height:0}
+.tier{display:flex;background:var(--soft);border-radius:6px;overflow:hidden;cursor:pointer;min-height:0}
+.label{flex:0 0 84px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:0;border-radius:0;color:#fff;padding:2px;gap:2px}
+.label b{font:800 34px/1 var(--d)}
+.label span{font:600 12px/1.05 var(--b);text-transform:none;text-align:center}
+[data-t=S] .label{background:var(--red)}[data-t=A] .label{background:var(--ink)}[data-t=B] .label{background:#383838}[data-t=C] .label{background:#5c5c5c}[data-t=D] .label{background:#c9c9c9;color:var(--ink)}
+.drop{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:5px;padding:5px;align-content:center;overflow:auto}
+.armed .tier,.over{box-shadow:inset 0 0 0 2px var(--red)}
+.over{background:#fde3e4}
+.card{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;text-transform:none;background:#fff;border:2px solid var(--ink);padding:6px 10px;touch-action:none;user-select:none;-webkit-user-select:none;position:relative}
+.card small{font:600 11px/1 var(--b);color:var(--mute)}
+.card span{font:700 18px/1.05 var(--d)}
+.card[aria-pressed=true]{background:var(--ink);color:#fff}
+.card[aria-pressed=true] small{color:#ddd}
+.card.now{border-color:var(--red);box-shadow:0 0 0 4px #E5091455}
+.card.hit{border-color:#13743a}
+.card.hit small{color:#13743a}
+.card.miss small{color:var(--red)}
+.card.ghost{position:fixed;z-index:20;pointer-events:none;transform:rotate(-3deg);box-shadow:0 8px 20px #0004}
+.panel{border:2px solid var(--ink);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:0;overflow:auto}
+.panel h2{margin:0;font:800 24px/1 var(--d);color:var(--ink);text-transform:uppercase}
+.tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:6px;align-content:start;min-height:52px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.row .primary{flex:1}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vs div{border-radius:6px;background:var(--soft);padding:6px;text-align:center;font-size:13px}
+.vs b{display:block;font:800 44px/1 var(--d);color:var(--ink)}
+.vs div+div{background:var(--red);color:#fff}.vs div+div b{color:#fff}
+dl{margin:0;display:grid;gap:6px}
+dt{font:700 14px/1 var(--d);color:var(--red);text-transform:uppercase}
+dd{margin:0;font-size:16px}
+.score{font:800 72px/.9 var(--d);color:var(--red)}
+.score i{font-style:normal;font-size:30px;color:var(--ink)}
+ol{margin:0;padding-left:22px}
+.cta{background:var(--ink);color:#fff;border-radius:6px;padding:10px 12px}
+.cta strong{display:block;font:800 24px/1.05 var(--d);text-transform:uppercase}
+.cta strong em{font-style:normal;color:#ff4a52}
+@media (orientation:landscape) and (min-width:700px){.play{grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);grid-template-rows:minmax(0,1fr)}}
+@media (orientation:portrait){.panel{max-height:46vh}}
+@media (max-width:520px){.label{flex-basis:62px}.card{padding:4px 7px}.card span{font-size:15px}.tray{grid-template-columns:repeat(2,minmax(0,1fr))}.rubric{grid-template-columns:1fr}.brand{font-size:21px}}
+@media (orientation:landscape) and (max-height:500px){.app{height:auto}}
+@media (max-width:520px){.board{grid-template-rows:repeat(5,minmax(48px,auto))}.card{padding:3px 6px;gap:0}.card:not(.hit,.miss) small{display:none}.card small{font-size:10px}.panel h2{font-size:20px}.panel .note{font-size:13px}.tray .card{min-height:34px;justify-content:center}.panel .row button{padding:9px 12px;font-size:16px}
+.app.long{height:auto}.long .play{flex:none;grid-template-rows:auto auto}.long .board{grid-template-rows:none;grid-auto-rows:minmax(50px,auto)}.long .drop{overflow:visible}.long .panel{max-height:none;overflow:visible}.long .panel .row{position:sticky;bottom:env(safe-area-inset-bottom,0px);background:var(--bg);padding-block:6px}}
+</style>
+
+<div class="app">
+  <header><div class="brand"><b>CeK</b> Tier Challenge</div><div class="days" id="days"></div></header>
+
+  <section class="intro" id="intro">
+    <h1>Rank Physics <em>Part 1</em></h1>
+    <p><strong>Kaunsa chapter pehle?</strong> 8 chapters, 5 tiers. Pehle tum rank karo, phir Sir ki list se compare karo.</p>
+    <div class="rubric">
+      <div><strong>Time</strong><span>Chapter khatam karne mein kitna time?</span></div>
+      <div><strong>Practice</strong><span>Marks ke liye kitni practice chahiye?</span></div>
+      <div><strong>Mistake risk</strong><span>Galti hone ka chance kitna?</span></div>
+    </div>
+    <p><strong>S</strong> = start today. <strong>D</strong> = longest work. Koi chapter skip nahi hota.</p>
+    <button class="primary" id="start">Start ranking</button>
+    <p class="note">CBSE 2026–27 theory marks: Ch 1–3 together 16. Ch 4–7 together 17. Ch 8 shares 18 with Optics.</p>
+    <button class="link" id="setup">Teacher: set Sir's list</button>
+  </section>
+
+  <main class="play" id="play" hidden>
+    <div class="board" id="board"></div>
+    <aside class="panel" aria-live="polite">
+      <div id="rank" style="display:contents">
+        <h2 id="rankTitle"></h2>
+        <div id="hint" class="note"></div>
+        <div class="tray drop" id="tray" data-zone="tray" style="flex:0 0 auto;overflow:visible;padding:0"></div>
+        <div class="row"><button class="primary" id="lock"></button><button id="reset">Reset</button><button id="draft" hidden>Draft list</button><button id="home">Back</button></div>
+      </div>
+      <div id="info" style="display:contents" hidden></div>
+    </aside>
+  </main>
+</div>
+
+<script>
+(()=>{
+const TIERS=['S','A','B','C','D'];
+const MEANING={S:'Start today',A:'Next in line',B:'Practise more',C:'Concept time',D:'Longest work'};
+/* id, short name, draft tier, why, trap, first task */
+const CH=[
+[1,'Charges & Fields','C','Pehla chapter hai, par sabse aasan nahi. Vectors aur Gauss law ko time do.','Electric fields ko vectors ki jagah seedha numbers ki tarah jodna.','Gauss law: line charge, plane sheet, spherical shell.'],
+[2,'Potential & Capacitance','B','Chapter 1 ke baad aata hai. Capacitor numericals practice se pakke hote hain.','Dielectric daalte waqt battery connected hai ya hata di, yeh na dekhna.','Parallel plate capacitor: dielectric ke saath aur bina.'],
+[3,'Current Electricity','A','Circuits ka base Class 10 se bana hua hai. Ab numericals par kaam karo.','Kirchhoff loop mein plus-minus sign ki galti.','Drift velocity se Ohm’s law, phir Wheatstone bridge.'],
+[4,'Moving Charges','D','Topic list lambi hai: Biot-Savart, Ampere, force, torque, galvanometer. Jaldi shuru karo.','Force aur field ki direction ulti lena.','Moving coil galvanometer aur ammeter, voltmeter conversion.'],
+[5,'Magnetism & Matter','A','Chhota chapter, kaafi hissa theory (qualitative) hai.','Dia, para aur ferromagnetic ke properties mix karna.','Teeno materials ki ek comparison table banao.'],
+[6,'EM Induction','C','Topics kam hain, par concept samajhna zaroori hai.','Flux aur flux ke change ko ek samajhna.','Faraday aur Lenz law, phir 5 direction wale questions.'],
+[7,'Alternating Current','B','Formula wale numericals hain. Phasor diagram practice maangta hai.','Jahan rms value chahiye wahan peak value lagana.','LCR series circuit, phasor aur resonance.'],
+[8,'EM Waves','S','Part 1 ka sabse chhota chapter. Quick win, par 18 marks akele iske nahi, Optics ke saath hain.','Spectrum ka order aur uses ulta-pulta karna.','Displacement current, phir spectrum table with one use each.']
+].map(a=>({id:a[0],name:a[1],tier:a[2],why:a[3],trap:a[4],task:a[5]}));
+
+const KEY='cek-tier-sir-v1';
+const $=id=>document.getElementById(id);
+const draft=()=>Object.fromEntries(CH.map(c=>[c.id,c.tier]));
+function loadSir(){try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&CH.every(c=>TIERS.includes(v[c.id])))return v}catch(e){}return draft()}
+let S={screen:'intro',mode:'student',place:{},sir:loadSir(),sel:null,step:0};
+
+const order=()=>[...CH].sort((a,b)=>TIERS.indexOf(S.sir[b.id])-TIERS.indexOf(S.sir[a.id])||a.id-b.id);
+const gap=c=>Math.abs(TIERS.indexOf(S.place[c.id])-TIERS.indexOf(S.sir[c.id]));
+
+TIERS.forEach(t=>{
+  const row=document.createElement('div');row.className='tier';row.dataset.t=t;row.dataset.zone=t;
+  row.innerHTML=`<button class="label" aria-label="Move selected chapter to tier ${t}"><b>${t}</b><span>${MEANING[t]}</span></button><div class="drop"></div>`;
+  row.addEventListener('click',e=>{if(!e.target.closest('.card')&&S.sel)move(S.sel,t)});
+  $('board').appendChild(row);
+});
+$('tray').addEventListener('click',e=>{if(!e.target.closest('.card')&&S.sel)move(S.sel,null)});
+
+const cards={};
+CH.forEach(c=>{
+  const el=document.createElement('button');el.className='card';el.type='button';cards[c.id]=el;
+  let start=null,ghost=null,dragged=false,over=null;
+  const zoneAt=e=>document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-zone]');
+  const end=()=>{ghost?.remove();ghost=null;start=null;over?.classList.remove('over');over=null};
+  el.addEventListener('pointerdown',e=>{if(S.screen!=='rank')return;start={x:e.clientX,y:e.clientY};dragged=false;el.setPointerCapture(e.pointerId)});
+  el.addEventListener('pointermove',e=>{
+    if(!start)return;
+    if(!ghost){if(Math.hypot(e.clientX-start.x,e.clientY-start.y)<8)return;dragged=true;ghost=el.cloneNode(true);ghost.classList.add('ghost');ghost.style.width=el.offsetWidth+'px';document.body.appendChild(ghost)}
+    ghost.style.left=e.clientX-el.offsetWidth/2+'px';ghost.style.top=e.clientY-el.offsetHeight/2+'px';
+    const z=zoneAt(e);if(z!==over){over?.classList.remove('over');over=z;over?.classList.add('over')}
+  });
+  el.addEventListener('pointerup',e=>{if(ghost){const z=zoneAt(e);end();if(z)move(c.id,z.dataset.zone==='tray'?null:z.dataset.zone)}else end()});
+  el.addEventListener('pointercancel',end);
+  el.addEventListener('click',e=>{
+    e.stopPropagation();
+    if(S.screen!=='rank'||(dragged&&e.detail)){dragged=false;return}
+    S.sel=S.sel===c.id?null:c.id;render();
+  });
+});
+document.addEventListener('keydown',e=>{const t=e.key.toUpperCase();if(S.screen==='rank'&&S.sel&&TIERS.includes(t)&&!e.ctrlKey&&!e.metaKey)move(S.sel,t)});
+
+function move(id,t){if(t)S.place[id]=t;else delete S.place[id];S.sel=null;render()}
+
+function flip(fn){
+  const before={};CH.forEach(c=>before[c.id]=cards[c.id].getBoundingClientRect());
+  fn();
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  CH.forEach(c=>{const el=cards[c.id],a=before[c.id],b=el.getBoundingClientRect();
+    if(a.width&&b.width&&(a.x!==b.x||a.y!==b.y))el.animate([{transform:`translate(${a.x-b.x}px,${a.y-b.y}px) scale(1.15)`},{transform:'none'}],{duration:650,easing:'cubic-bezier(.2,.8,.2,1)'})});
+}
+
+function render(){
+  $('intro').hidden=S.screen!=='intro';
+  $('play').hidden=S.screen==='intro';
+  document.querySelector('.app').classList.toggle('long',S.screen==='reveal'||S.screen==='result');
+  if(S.screen==='intro')return;
+  const ranking=S.screen==='rank',teacher=S.mode==='teacher';
+  $('rank').style.display=ranking?'contents':'none';
+  $('info').hidden=ranking;$('info').style.display=ranking?'none':'contents';
+  const seq=ranking?[]:order();
+  const shown=S.screen==='result'?8:S.step;
+  CH.forEach(c=>{
+    const el=cards[c.id],i=seq.indexOf(c),done=!ranking&&i<shown,mine=S.place[c.id];
+    const t=done?S.sir[c.id]:mine;
+    el.className='card'+(done?(gap(c)?' miss':' hit'):'')+(S.screen==='reveal'&&i===S.step-1?' now':'');
+    el.setAttribute('aria-pressed',S.sel===c.id);
+    el.innerHTML=`<small>Ch ${c.id}${done&&!teacher?(gap(c)?' · You: '+mine:' · ✓ Match'):''}</small><span>${c.name}</span>`;
+    const dest=t?$('board').querySelector(`[data-t="${t}"] .drop`):$('tray');
+    // keep chapter order inside each row
+    const next=[...dest.children].find(n=>+n.dataset.id>c.id);
+    el.dataset.id=c.id;
+    if(el.parentNode!==dest)dest.insertBefore(el,next||null);
+  });
+  $('board').classList.toggle('armed',ranking&&!!S.sel);
+  const n=Object.keys(S.place).length;
+  if(ranking){
+    $('rankTitle').textContent=teacher?'Set Sir’s list':'Your list';
+    $('hint').textContent=S.sel?'Ab tier par tap karo.':n<8?`Chapter tap karo, phir tier. Drag bhi kar sakte ho. ${n}/8 done.`:teacher?'Sab set. Save karo.':'Sab set. Badalna hai to abhi badlo.';
+    $('tray').hidden=n===8;
+    $('lock').textContent=teacher?'Save Sir’s list':'Lock & compare';
+    $('lock').disabled=n<8;$('draft').hidden=!teacher;
+  }else if(S.screen==='reveal'){
+    if(!S.step){
+      $('info').innerHTML=`<h2>List locked</h2><p>Sir ki list ek-ek chapter karke khulegi. <strong>D se S tak.</strong></p><p>Guess karo: S tier mein kaun jayega?</p><div class="row"><button class="primary" id="next">Show first chapter</button></div>`;
+    }else{
+      const c=seq[S.step-1];
+      $('info').innerHTML=`<h2>${S.step}/8 · Ch ${c.id} ${c.name}</h2>
+      <div class="vs"><div>Your tier<b>${S.place[c.id]}</b></div><div>Sir’s tier<b>${S.sir[c.id]}</b></div></div>
+      <dl><div><dt>Why</dt><dd>${c.why}</dd></div><div><dt>Common trap</dt><dd>${c.trap}</dd></div><div><dt>Do this first</dt><dd>${c.task}</dd></div></dl>
+      <div class="row"><button class="primary" id="next">${S.step<8?'Next chapter':'See my score'}</button></div>`;
+    }
+    $('next').onclick=()=>flip(()=>{if(S.step<8)S.step++;else S.screen='result';render()});
+  }else{
+    const score=CH.reduce((s,c)=>s+Math.max(0,2-gap(c)),0),exact=CH.filter(c=>!gap(c)).length;
+    const msg=score>=12?'Sir jaisi soch. Ab plan follow karo.':score>=7?'Kaafi close. Order thoda tight karo.':'Alag soch! Comment mein batao kyun.';
+    $('info').innerHTML=`<div class="score">${score}<i> / 16</i></div><div><strong>${exact}/8 exact match.</strong> ${msg}</div>
+    <h2>Study order</h2><ol>${[...CH].sort((a,b)=>TIERS.indexOf(S.sir[a.id])-TIERS.indexOf(S.sir[b.id])||a.id-b.id).map(c=>`<li><strong>${S.sir[c.id]}</strong> · Ch ${c.id} ${c.name}</li>`).join('')}</ol>
+    <div class="cta"><strong>Comment <em>PHYSICS</em> + your score</strong>Free Physics Readiness test: link in description.</div>
+    <div class="row"><button class="primary" id="again">Play again</button></div>`;
+    $('again').onclick=()=>{S={...S,screen:'intro',place:{},sel:null,step:0};render()};
+  }
+}
+
+function open(mode){S.mode=mode;S.screen='rank';S.sel=null;S.step=0;S.place=mode==='teacher'?{...S.sir}:{};render()}
+$('start').onclick=()=>open('student');
+$('setup').onclick=()=>open('teacher');
+$('reset').onclick=()=>{S.place={};S.sel=null;render()};
+$('draft').onclick=()=>{S.place=draft();S.sel=null;render()};
+$('home').onclick=()=>{S.screen='intro';S.place={};S.sel=null;render()};
+$('lock').onclick=()=>{
+  if(S.mode==='teacher'){S.sir={...S.place};try{localStorage.setItem(KEY,JSON.stringify(S.sir))}catch(e){}S.screen='intro';S.place={}}
+  else{S.screen='reveal';S.sel=null;S.step=0}
+  render();
+};
+
+const now=new Date(),left=Math.round((new Date(2027,1,16)-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);
+$('days').textContent=left>0?`${left} days to Physics board`:'';
+$('days').hidden=left<=0;
+
+window.claude?.hot?.snapshot?.(()=>S);
+const boot=d=>{if(d&&d.screen)S=d;render()};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+})();
+</script>
+</body>
+</html>
